@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>피클 아케이드 · 0.00초 챌린지</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #151a24;
+    --panel-2: #1c2331;
+    --border: #273043;
+    --text: #f3f6fc;
+    --muted: #8b95ab;
+    --accent: #38e54d;
+    --accent-dim: rgba(56, 229, 77, 0.14);
+    --warn: #ffbe0b;
+    --danger: #ff4d6d;
+    --blue: #4cc9f0;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .logo {
+    width: 38px; height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #38e54d, #19a974);
+    color: #07130a;
+    font-weight: 900;
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 18px rgba(56, 229, 77, 0.25);
+  }
+  h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    background: var(--panel);
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 10px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .tab.active {
+    background: var(--panel-2);
+    color: var(--text);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .best-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--panel-2);
+    padding: 10px 14px;
+    border-radius: 12px;
+  }
+  .best-val {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--accent);
+  }
+  .stage {
+    border-radius: 16px;
+    min-height: 250px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 22px 16px;
+    user-select: none;
+    cursor: pointer;
+    position: relative;
+    border: 1.5px dashed var(--border);
+    background: radial-gradient(circle at 50% 0%, rgba(76, 201, 240, 0.08), transparent 65%), var(--panel-2);
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .stage:active { transform: scale(0.99); }
+  .stage.running {
+    border-style: solid;
+    border-color: var(--blue);
+    background: radial-gradient(circle at 50% 50%, rgba(76, 201, 240, 0.14), transparent 70%), var(--panel-2);
+  }
+  .stage.wait {
+    border-style: solid;
+    border-color: var(--danger);
+    background: rgba(255, 77, 109, 0.16);
+  }
+  .stage.go {
+    border-style: solid;
+    border-color: var(--accent);
+    background: rgba(56, 229, 77, 0.22);
+  }
+  .big-num {
+    font-family: var(--mono);
+    font-size: 52px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+  .stage-label {
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+  .stage-hint {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.45;
+  }
+  .badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: var(--accent-dim);
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .badge.warn { background: rgba(255, 190, 11, 0.15); color: var(--warn); }
+  .badge.bad { background: rgba(255, 77, 109, 0.16); color: var(--danger); }
+
+  .grid25 {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    width: 100%;
+  }
+  .cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 800;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.06s ease, background 0.12s ease, opacity 0.12s ease;
+  }
+  .cell:active { transform: scale(0.93); }
+  .cell.done {
+    opacity: 0.18;
+    background: transparent;
+    border-color: transparent;
+    pointer-events: none;
+  }
+  .cell.wrong {
+    background: rgba(255, 77, 109, 0.28);
+    border-color: var(--danger);
+  }
+  .actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn {
+    flex: 1;
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .btn.primary {
+    background: var(--accent);
+    color: #061409;
+    border-color: transparent;
+  }
+  .btn:active { transform: scale(0.98); }
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: #1f2937;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .share-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">⚡</div>
+      <div>
+        <h1>피클 아케이드</h1>
+        <div class="sub">10초 만에 끝내는 순발력·감각 챌린지</div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-mode="blind">⏱️ 5.00초</button>
+    <button class="tab" data-mode="react">⚡ 반응속도</button>
+    <button class="tab" data-mode="g25">🔢 1 to 25</button>
+  </nav>
+
+  <!-- MODE 1: 5.00s BLIND -->
+  <section class="card" id="panel-blind">
+    <div class="best-row">
+      <span>내 최고 기록 (5.00초 오차)</span>
+      <span class="best-val" id="best-blind">기록 없음</span>
+    </div>
+    <div class="stage" id="stage-blind">
+      <div class="badge" id="badge-blind">BLIND TIMER</div>
+      <div class="big-num" id="num-blind">0.00</div>
+      <div class="stage-label" id="lbl-blind">터치해서 시작!</div>
+      <div class="stage-hint" id="hint-blind">1.8초 뒤 숫자가 가려집니다.<br>속으로 세어서 정확히 5.00초에 멈추세요!</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="reset-blind">다시 하기</button>
+      <button class="btn primary" id="share-blind">공유 문구 만들기</button>
+    </div>
+    <div class="share-box hidden" id="sharebox-blind"></div>
+  </section>
+
+  <!-- MODE 2: REACTION -->
+  <section class="card hidden" id="panel-react">
+    <div class="best-row">
+      <span>내 최고 기록 (최단 반응)</span>
+      <span class="best-val" id="best-react">기록 없음</span>
+    </div>
+    <div class="stage" id="stage-react">
+      <div class="badge" id="badge-react">REACTION</div>
+      <div class="big-num" id="num-react">READY</div>
+      <div class="stage-label" id="lbl-react">터치해서 시작!</div>
+      <div class="stage-hint" id="hint-react">빨간불에서 기다리다가<br>초록불로 바뀌는 순간 바로 누르세요!</div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="reset-react">다시 하기</button>
+      <button class="btn primary" id="share-react">공유 문구 만들기</button>
+    </div>
+    <div class="share-box hidden" id="sharebox-react"></div>
+  </section>
+
+  <!-- MODE 3: 1 TO 25 -->
+  <section class="card hidden" id="panel-g25">
+    <div class="best-row">
+      <span>다음 숫자: <strong id="next-g25" style="color:var(--text)">1</strong></span>
+      <span>최고: <span class="best-val" id="best-g25">기록 없음</span></span>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px;">
+      <span style="font-size:13px;color:var(--muted);" id="status-g25">1을 누르면 바로 시작돼요!</span>
+      <span style="font-family:var(--mono);font-size:20px;font-weight:800;color:var(--blue);" id="timer-g25">0.00s</span>
+    </div>
+    <div class="grid25" id="grid-g25"></div>
+    <div class="actions">
+      <button class="btn" id="reset-g25">판 새로 섞기</button>
+      <button class="btn primary" id="share-g25">공유 문구 만들기</button>
+    </div>
+    <div class="share-box hidden" id="sharebox-g25"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast">복사되었어요!</div>
+
+<script>
+(function(){
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set(k,v){ try { localStorage.setItem(k,v); } catch(e){} }
+  };
+
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(()=>t.classList.remove('show'), 1800);
+  }
+
+  function showShareBox(boxId, txt){
+    const box = document.getElementById(boxId);
+    box.textContent = txt;
+    box.classList.remove('hidden');
+    showToast('아래 문구를 길게 눌러 복사하세요!');
+  }
+
+  // Tabs
+  const tabs = document.querySelectorAll('.tab');
+  const panels = {
+    blind: document.getElementById('panel-blind'),
+    react: document.getElementById('panel-react'),
+    g25: document.getElementById('panel-g25')
+  };
+  tabs.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      tabs.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const m = btn.dataset.mode;
+      Object.keys(panels).forEach(k=>panels[k].classList.toggle('hidden', k!==m));
+    });
+  });
+
+  // ===== MODE 1: 5.00s BLIND =====
+  let bState = 'idle', bStart = 0, bRaf = 0, bLastDiff = null, bLastVal = null;
+  const stageB = document.getElementById('stage-blind');
+  const numB = document.getElementById('num-blind');
+  const lblB = document.getElementById('lbl-blind');
+  const hintB = document.getElementById('hint-blind');
+  const badgeB = document.getElementById('badge-blind');
+  const bestBEl = document.getElementById('best-blind');
+
+  function updateBestBlind(){
+    const v = store.get('arcade_best_blind');
+    bestBEl.textContent = v !== null ? `±${Number(v).toFixed(2)}초` : '기록 없음';
+  }
+  updateBestBlind();
+
+  function tickBlind(){
+    if (bState !== 'running') return;
+    const elapsed = (performance.now() - bStart) / 1000;
+    numB.textContent = elapsed >= 1.8 ? '?.??' : elapsed.toFixed(2);
+    bRaf = requestAnimationFrame(tickBlind);
+  }
+
+  function resetBlind(){
+    cancelAnimationFrame(bRaf);
+    bState = 'idle';
+    stageB.className = 'stage';
+    badgeB.className = 'badge';
+    badgeB.textContent = 'BLIND TIMER';
+    numB.textContent = '0.00';
+    lblB.textContent = '터치해서 시작!';
+    hintB.innerHTML = '1.8초 뒤 숫자가 가려집니다.<br>속으로 세어서 정확히 5.00초에 멈추세요!';
+  }
+
+  stageB.addEventListener('click', ()=>{
+    if (bState === 'idle' || bState === 'done') {
+      bState = 'running';
+      bStart = performance.now();
+      stageB.className = 'stage running';
+      badgeB.className = 'badge';
+      badgeB.textContent = 'COUNTING...';
+      lblB.textContent = '5.00초에 다시 터치!';
+      hintB.textContent = '리듬을 믿으세요!';
+      tickBlind();
+    } else if (bState === 'running') {
+      cancelAnimationFrame(bRaf);
+      bState = 'done';
+      const elapsed = (performance.now() - bStart) / 1000;
+      const diff = Math.abs(elapsed - 5.0);
+      bLastVal = elapsed;
+      bLastDiff = diff;
+      stageB.className = 'stage';
+      numB.textContent = elapsed.toFixed(2) + 's';
+
+      let tier = '아쉬워요 😅';
+      badgeB.className = 'badge bad';
+      if (diff <= 0.02) { tier = '🔥 인간 시계 (GOD)'; badgeB.className = 'badge'; }
+      else if (diff <= 0.08) { tier = '✨ S+ 초정밀!'; badgeB.className = 'badge'; }
+      else if (diff <= 0.20) { tier = '👍 S 꽤 정확해요!'; badgeB.className = 'badge warn'; }
+      else if (diff <= 0.45) { tier = '🙂 A 나쁘지 않아요'; badgeB.className = 'badge warn'; }
+
+      badgeB.textContent = tier;
+      lblB.textContent = `목표와 오차 ±${diff.toFixed(2)}초`;
+      hintB.textContent = '화면을 누르면 바로 다시 도전할 수 있어요';
+
+      const prev = store.get('arcade_best_blind');
+      if (prev === null || diff < Number(prev)) {
+        store.set('arcade_best_blind', diff.toFixed(3));
+        updateBestBlind();
+        showToast('🎉 최고 기록 경신!');
+      }
+    }
+  });
+  document.getElementById('reset-blind').addEventListener('click', resetBlind);
+  document.getElementById('share-blind').addEventListener('click', ()=>{
+    if (bLastVal === null) return showToast('먼저 한 판 플레이해 보세요!');
+    showShareBox('sharebox-blind', `[피클 아케이드 · 5.00초 맞추기]\n내 기록: ${bLastVal.toFixed(2)}초 (오차 ±${bLastDiff.toFixed(2)}초)\n이거 5.00초 딱 맞추기 가능? ⏱️`);
+  });
+
+  // ===== MODE 2: REACTION =====
+  let rState = 'idle', rTimer = 0, rStart = 0, rLastMs = null;
+  const stageR = document.getElementById('stage-react');
+  const numR = document.getElementById('num-react');
+  const lblR = document.getElementById('lbl-react');
+  const hintR = document.getElementById('hint-react');
+  const badgeR = document.getElementById('badge-react');
+  const bestREl = document.getElementById('best-react');
+
+  function updateBestReact(){
+    const v = store.get('arcade_best_react');
+    bestREl.textContent = v !== null ? `${v}ms` : '기록 없음';
+  }
+  updateBestReact();
+
+  function resetReact(){
+    clearTimeout(rTimer);
+    rState = 'idle';
+    stageR.className = 'stage';
+    badgeR.className = 'badge';
+    badgeR.textContent = 'REACTION';
+    numR.textContent = 'READY';
+    lblR.textContent = '터치해서 시작!';
+    hintR.innerHTML = '빨간불에서 기다리다가<br>초록불로 바뀌는 순간 바로 누르세요!';
+  }
+
+  stageR.addEventListener('click', ()=>{
+    if (rState === 'idle' || rState === 'done') {
+      rState = 'wait';
+      stageR.className = 'stage wait';
+      badgeR.className = 'badge bad';
+      badgeR.textContent = 'WAIT...';
+      numR.textContent = '대기';
+      lblR.textContent = '초록불이 될 때까지 기다리세요';
+      hintR.textContent = '미리 누르면 반칙이에요!';
+      const delay = 1400 + Math.random() * 2600;
+      rTimer = setTimeout(()=>{
+        rState = 'go';
+        rStart = performance.now();
+        stageR.className = 'stage go';
+        badgeR.className = 'badge';
+        badgeR.textContent = 'NOW!';
+        numR.textContent = '터치!';
+        lblR.textContent = '지금 누르세요!!';
+        hintR.textContent = '';
+      }, delay);
+    } else if (rState === 'wait') {
+      clearTimeout(rTimer);
+      rState = 'done';
+      stageR.className = 'stage';
+      badgeR.className = 'badge bad';
+      badgeR.textContent = '너무 빨랐어요!';
+      numR.textContent = '반칙';
+      lblR.textContent = '초록불을 보고 눌러야 해요';
+      hintR.textContent = '다시 누르면 바로 시작합니다';
+    } else if (rState === 'go') {
+      const ms = Math.round(performance.now() - rStart);
+      rLastMs = ms;
+      rState = 'done';
+      stageR.className = 'stage';
+      numR.textContent = `${ms}ms`;
+
+      let tier = '평균 수준 🙂';
+      badgeR.className = 'badge warn';
+      if (ms <= 170) { tier = '⚡ 프로게이머급!'; badgeR.className = 'badge'; }
+      else if (ms <= 220) { tier = '🔥 상위 10% 번개!'; badgeR.className = 'badge'; }
+      else if (ms <= 270) { tier = '👍 꽤 빠릅니다!'; badgeR.className = 'badge warn'; }
+
+      badgeR.textContent = tier;
+      lblR.textContent = `반응속도 ${ms}ms`;
+      hintR.textContent = '화면을 누르면 바로 다시 측정합니다';
+
+      const prev = store.get('arcade_best_react');
+      if (prev === null || ms < Number(prev)) {
+        store.set('arcade_best_react', String(ms));
+        updateBestReact();
+        showToast('⚡ 반응속도 최고 기록!');
+      }
+    }
+  });
+  document.getElementById('reset-react').addEventListener('click', resetReact);
+  document.getElementById('share-react').addEventListener('click', ()=>{
+    if (rLastMs === null) return showToast('먼저 반응속도를 측정해 보세요!');
+    showShareBox('sharebox-react', `[피클 아케이드 · 반응속도 테스트]\n내 기록: ${rLastMs}ms ⚡\n나보다 빠르게 누를 수 있음?`);
+  });
+
+  // ===== MODE 3: 1 TO 25 =====
+  let gNext = 1, gStart = 0, gRaf = 0, gRunning = false, gLastSec = null;
+  const gridEl = document.getElementById('grid-g25');
+  const nextEl = document.getElementById('next-g25');
+  const timerEl = document.getElementById('timer-g25');
+  const statusEl = document.getElementById('status-g25');
+  const bestGEl = document.getElementById('best-g25');
+
+  function updateBestG25(){
+    const v = store.get('arcade_best_g25');
+    bestGEl.textContent = v !== null ? `${Number(v).toFixed(2)}초` : '기록 없음';
+  }
+  updateBestG25();
+
+  function tickG25(){
+    if (!gRunning) return;
+    timerEl.textContent = ((performance.now() - gStart)/1000).toFixed(2) + 's';
+    gRaf = requestAnimationFrame(tickG25);
+  }
+
+  function initG25(){
+    cancelAnimationFrame(gRaf);
+    gRunning = false;
+    gNext = 1;
+    nextEl.textContent = '1';
+    timerEl.textContent = '0.00s';
+    statusEl.textContent = '1을 누르면 바로 시작돼요!';
+
+    const nums = Array.from({length: 25}, (_, i) => i + 1);
+    for (let i = nums.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [nums[i], nums[j]] = [nums[j], nums[i]];
+    }
+    gridEl.innerHTML = '';
+    nums.forEach(n=>{
+      const cell = document.createElement('button');
+      cell.className = 'cell';
+      cell.textContent = n;
+      cell.addEventListener('click', ()=>{
+        if (n === gNext) {
+          if (n === 1 && !gRunning) {
+            gRunning = true;
+            gStart = performance.now();
+            statusEl.textContent = '집중! 25까지 빠르게!';
+            tickG25();
+          }
+          cell.classList.add('done');
+          if (gNext === 25) {
+            cancelAnimationFrame(gRaf);
+            gRunning = false;
+            const sec = (performance.now() - gStart) / 1000;
+            gLastSec = sec;
+            timerEl.textContent = sec.toFixed(2) + 's';
+            nextEl.textContent = '완료!';
+            statusEl.textContent = `🎉 25까지 ${sec.toFixed(2)}초 만에 클리어!`;
+            const prev = store.get('arcade_best_g25');
+            if (prev === null || sec < Number(prev)) {
+              store.set('arcade_best_g25', sec.toFixed(2));
+              updateBestG25();
+              showToast('🏆 1 to 25 최고 기록!');
+            }
+          } else {
+            gNext++;
+            nextEl.textContent = String(gNext);
+          }
+        } else if (n > gNext) {
+          cell.classList.add('wrong');
+          setTimeout(()=>cell.classList.remove('wrong'), 180);
+        }
+      });
+      gridEl.appendChild(cell);
+    });
+  }
+  initG25();
+  document.getElementById('reset-g25').addEventListener('click', initG25);
+  document.getElementById('share-g25').addEventListener('click', ()=>{
+    if (gLastSec === null) return showToast('먼저 25까지 클리어해 보세요!');
+    showShareBox('sharebox-g25', `[피클 아케이드 · 1 to 25 스피드]\n내 기록: ${gLastSec.toFixed(2)}초 🔢\n이거 몇 초 안에 깸?`);
+  });
+})();
+</script>
+</body>
+</html>
