@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>피클 아케이드 · 0.00초 챌린지</title>
+<title>Click Test</title>
 <style>
   :root {
     --bg: #0b0e14;
@@ -281,7 +281,7 @@
     <div class="brand">
       <div class="logo">⚡</div>
       <div>
-        <h1>피클 아케이드</h1>
+        <h1>Click Test</h1>
         <div class="sub">10초 만에 끝내는 순발력·감각 챌린지</div>
       </div>
     </div>
@@ -465,7 +465,7 @@
   document.getElementById('reset-blind').addEventListener('click', resetBlind);
   document.getElementById('share-blind').addEventListener('click', ()=>{
     if (bLastVal === null) return showToast('먼저 한 판 플레이해 보세요!');
-    showShareBox('sharebox-blind', `[피클 아케이드 · 5.00초 맞추기]\n내 기록: ${bLastVal.toFixed(2)}초 (오차 ±${bLastDiff.toFixed(2)}초)\n이거 5.00초 딱 맞추기 가능? ⏱️`);
+    showShareBox('sharebox-blind', `[Click Test · 5.00초 맞추기]\n내 기록: ${bLastVal.toFixed(2)}초 (오차 ±${bLastDiff.toFixed(2)}초)\n이거 5.00초 딱 맞추기 가능? ⏱️`);
   });
 
   // ===== MODE 2: REACTION =====
@@ -551,7 +551,7 @@
   document.getElementById('reset-react').addEventListener('click', resetReact);
   document.getElementById('share-react').addEventListener('click', ()=>{
     if (rLastMs === null) return showToast('먼저 반응속도를 측정해 보세요!');
-    showShareBox('sharebox-react', `[피클 아케이드 · 반응속도 테스트]\n내 기록: ${rLastMs}ms ⚡\n나보다 빠르게 누를 수 있음?`);
+    showShareBox('sharebox-react', `[Click Test · 반응속도 테스트]\n내 기록: ${rLastMs}ms ⚡\n나보다 빠르게 누를 수 있음?`);
   });
 
   // ===== MODE 3: 1 TO 25 =====
@@ -631,7 +631,7 @@
   document.getElementById('reset-g25').addEventListener('click', initG25);
   document.getElementById('share-g25').addEventListener('click', ()=>{
     if (gLastSec === null) return showToast('먼저 25까지 클리어해 보세요!');
-    showShareBox('sharebox-g25', `[피클 아케이드 · 1 to 25 스피드]\n내 기록: ${gLastSec.toFixed(2)}초 🔢\n이거 몇 초 안에 깸?`);
+    showShareBox('sharebox-g25', `[Click Test · 1 to 25 스피드]\n내 기록: ${gLastSec.toFixed(2)}초 🔢\n이거 몇 초 안에 깸?`);
   });
 })();
 </script>
