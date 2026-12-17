@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Click Test</title>
+<title>Click Test · 반응속도 &amp; 5초 맞추기 웹게임</title>
+<meta name="description" content="5.00초 블라인드 타이머, 번개 반응속도 테스트(ms), 1 to 25 스피드 게임까지! 10초 만에 끝내는 무료 순발력 웹게임 Click Test">
+<meta name="keywords" content="반응속도 테스트, 5초 맞추기, 1 to 25 게임, 순발력 테스트, 클릭 테스트, Click Test, 무료 웹게임">
+<link rel="canonical" href="https://exoloveshot.github.io/click-test/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Click Test · 10초 순발력 챌린지">
+<meta property="og:description" content="5.00초 감각 맞추기 · 반응속도(ms) · 1 to 25 스피드 게임! 내 기록 깨기 도전해 보세요.">
+<meta property="og:url" content="https://exoloveshot.github.io/click-test/">
 <style>
   :root {
     --bg: #0b0e14;
@@ -465,7 +472,7 @@
   document.getElementById('reset-blind').addEventListener('click', resetBlind);
   document.getElementById('share-blind').addEventListener('click', ()=>{
     if (bLastVal === null) return showToast('먼저 한 판 플레이해 보세요!');
-    showShareBox('sharebox-blind', `[Click Test · 5.00초 맞추기]\n내 기록: ${bLastVal.toFixed(2)}초 (오차 ±${bLastDiff.toFixed(2)}초)\n이거 5.00초 딱 맞추기 가능? ⏱️`);
+    showShareBox('sharebox-blind', `[Click Test · 5.00초 맞추기]\n내 기록: ${bLastVal.toFixed(2)}초 (오차 ±${bLastDiff.toFixed(2)}초)\n이거 5.00초 딱 맞추기 가능? ⏱️\nhttps://exoloveshot.github.io/click-test/`);
   });
 
   // ===== MODE 2: REACTION =====
@@ -551,7 +558,7 @@
   document.getElementById('reset-react').addEventListener('click', resetReact);
   document.getElementById('share-react').addEventListener('click', ()=>{
     if (rLastMs === null) return showToast('먼저 반응속도를 측정해 보세요!');
-    showShareBox('sharebox-react', `[Click Test · 반응속도 테스트]\n내 기록: ${rLastMs}ms ⚡\n나보다 빠르게 누를 수 있음?`);
+    showShareBox('sharebox-react', `[Click Test · 반응속도 테스트]\n내 기록: ${rLastMs}ms ⚡\n나보다 빠르게 누를 수 있음?\nhttps://exoloveshot.github.io/click-test/`);
   });
 
   // ===== MODE 3: 1 TO 25 =====
@@ -631,7 +638,7 @@
   document.getElementById('reset-g25').addEventListener('click', initG25);
   document.getElementById('share-g25').addEventListener('click', ()=>{
     if (gLastSec === null) return showToast('먼저 25까지 클리어해 보세요!');
-    showShareBox('sharebox-g25', `[Click Test · 1 to 25 스피드]\n내 기록: ${gLastSec.toFixed(2)}초 🔢\n이거 몇 초 안에 깸?`);
+    showShareBox('sharebox-g25', `[Click Test · 1 to 25 스피드]\n내 기록: ${gLastSec.toFixed(2)}초 🔢\n이거 몇 초 안에 깸?\nhttps://exoloveshot.github.io/click-test/`);
   });
 })();
 </script>

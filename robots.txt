@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://exoloveshot.github.io/click-test/sitemap.xml
